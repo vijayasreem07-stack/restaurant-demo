@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with roles and metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Items of the fine dining menu",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string", "enum": ["appetizer", "main", "dessert", "beverage"] },
+        "image": { "type": "string" },
+        "dietaryTags": { "type": "array" },
+        "isChefSpecial": { "type": "boolean" },
+        "preparationTime": { "type": "string" },
+        "rating": { "type": "number" }
+      },
+      "required": ["id", "name", "price", "category", "image"]
+    },
+    "ChefSpecial": {
+      "title": "ChefSpecial",
+      "description": "Featured special dishes hand-curated by the chef",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "signatureStory": { "type": "string" },
+        "pairings": { "type": "string" }
+      },
+      "required": ["id", "name", "description", "price", "image", "signatureStory", "pairings"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Table bookings made by guests",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "date": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "guests": { "type": "number" },
+        "diningArea": { "type": "string", "enum": ["main-hall", "garden-patio", "chefs-counter", "wine-cellar"] },
+        "specialRequests": { "type": "string" },
+        "tableNumber": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "phone", "date", "timeSlot", "guests", "diningArea", "tableNumber", "createdAt", "status"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "User shared dining reviews",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "author": { "type": "string" },
+        "rating": { "type": "number" },
+        "text": { "type": "string" },
+        "date": { "type": "string" },
+        "avatar": { "type": "string" },
+        "tag": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "author", "rating", "text", "date", "avatar"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/menu/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Dynamic restaurant menu items"
+    },
+    "/chefSpecials/{specialId}": {
+      "schema": "ChefSpecial",
+      "description": "Dynamic chef signature specials"
+    },
+    "/reservations/{reservationId}": {
+      "schema": "Reservation",
+      "description": "Table booking list"
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Guest critiques"
+    }
+  }
+}

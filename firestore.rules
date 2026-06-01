@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global safety net - Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    
+    function isSignedIn() { 
+      return request.auth != null; 
+    }
+    
+    function incoming() { 
+      return request.resource.data; 
+    }
+    
+    function existing() { 
+      return resource.data; 
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email' in request.auth.token && (
+          request.auth.token.email.lower() == 'vmeegada@student.gitam.edu' ||
+          request.auth.token.email.lower() == 'vijayasreem07@gmail.com' ||
+          request.auth.token.email.lower() == 'vijaysreem07@gmail.com'
+        )) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    // 1. Users collection rules
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId && 
+                    incoming().role in ['user', 'admin'] && // they can't self-promote to admin unless email matches
+                    (incoming().role == 'user' || 
+                     ('email' in request.auth.token && (
+                       request.auth.token.email.lower() == 'vmeegada@student.gitam.edu' ||
+                       request.auth.token.email.lower() == 'vijayasreem07@gmail.com' ||
+                       request.auth.token.email.lower() == 'vijaysreem07@gmail.com'
+                     ))) &&
+                    incoming().email is string && incoming().email.size() <= 256;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin()) &&
+                    (incoming().role == existing().role || isAdmin()) &&
+                    incoming().email == existing().email;
+      allow delete: if isAdmin();
+    }
+
+    // 2. Menu collection rules
+    match /menu/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 3. Chef Specials collection rules
+    match /chefSpecials/{specialId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 4. Reservations collection rules
+    match /reservations/{reservationId} {
+      allow create: if true; // anyone can book, even non-registered guests
+      allow read: if isAdmin() || (isSignedIn() && (resource.data.userId == request.auth.uid || resource.data.email == request.auth.token.email));
+      allow update: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid && incoming().status == existing().status); // Normal users can update their details but NOT the status (pending/accepted/declined) unless they are admin
+      allow delete: if isAdmin();
+    }
+
+    // 5. Reviews collection rules
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update, delete: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+    }
+  }
+}

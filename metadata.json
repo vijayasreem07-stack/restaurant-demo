@@ -1,0 +1,6 @@
+{
+  "name": "Céleste Fine Dining",
+  "description": "An elegant, interactive restaurant application featuring fine-dining menus, chef specials, customer reviews, and a fully functional table booking system at Céleste.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
